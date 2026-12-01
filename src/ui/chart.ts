@@ -13,8 +13,6 @@ import type { WordCount } from '../types';
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 Chart.defaults.font.family = 'system-ui, sans-serif';
 
-export const CHART_TOP_N = 10;
-
 const BAR_COLOR = '#1a56db';
 const BAR_HOVER_COLOR = '#1543a8';
 const TEXT_COLOR = '#1f2328';
@@ -30,10 +28,12 @@ export function formatOccurrences(count: number): string {
   return count === 1 ? '1 ocorrência' : `${count} ocorrências`;
 }
 
-export function buildChartData(
+// Texto alternativo dos gráficos, lido por leitores de tela.
+export function describeTopWords(
+  kind: string,
   rows: WordCount[],
-  topN: number = CHART_TOP_N,
-): ChartData {
+  topN: number,
+): string {
   const top = rows.slice(0, topN);
   const subject =
     top.length === 1
@@ -42,34 +42,38 @@ export function buildChartData(
   const items = top
     .map(({ word, count }) => `${word}, ${formatOccurrences(count)}`)
     .join('; ');
+  return `${kind} ${subject}: ${items}.`;
+}
 
+export function buildChartData(rows: WordCount[], topN: number): ChartData {
+  const top = rows.slice(0, topN);
   return {
     labels: top.map(({ word }) => word),
     values: top.map(({ count }) => count),
-    description: `Gráfico de colunas ${subject}: ${items}.`,
+    description: describeTopWords('Gráfico de colunas', rows, topN),
   };
 }
 
-// Recria o gráfico a cada análise e esconde a figura quando não há palavras.
+// Recria o gráfico de colunas com as topN palavras mais frequentes.
+// O canvas precisa estar visível, para o gráfico medir o contêiner.
 export function renderChart(
-  figure: HTMLElement,
   canvas: HTMLCanvasElement,
   rows: WordCount[],
+  topN: number,
 ): void {
-  Chart.getChart(canvas)?.destroy();
-
+  destroyChart(canvas);
   if (rows.length === 0) {
-    figure.hidden = true;
-    canvas.removeAttribute('aria-label');
     return;
   }
 
-  const data = buildChartData(rows);
-  // A figura precisa estar visível antes de criar o gráfico, para ele medir
-  // o tamanho do contêiner.
-  figure.hidden = false;
+  const data = buildChartData(rows, topN);
   canvas.setAttribute('aria-label', data.description);
   new Chart(canvas, createConfig(data));
+}
+
+export function destroyChart(canvas: HTMLCanvasElement): void {
+  Chart.getChart(canvas)?.destroy();
+  canvas.removeAttribute('aria-label');
 }
 
 function createConfig(data: ChartData): ChartConfiguration<'bar'> {
@@ -102,7 +106,7 @@ function createConfig(data: ChartData): ChartConfiguration<'bar'> {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { color: TEXT_COLOR, autoSkip: false, maxRotation: 45 },
+          ticks: { color: TEXT_COLOR, autoSkip: true, maxRotation: 90 },
         },
         y: {
           beginAtZero: true,

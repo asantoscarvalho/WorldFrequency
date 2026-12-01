@@ -10,10 +10,12 @@ import {
 import { EMPTY_TABLE_MESSAGE } from './ui/table';
 
 // O jsdom não desenha em <canvas> nem baixa arquivos; aqui só conferimos que a
-// página chama o gráfico e a exportação com os dados certos (os dois módulos
+// página envia os dados certos aos gráficos e à exportação (os dois módulos
 // têm seus próprios testes).
-const renderChartMock = vi.hoisted(() => vi.fn());
-vi.mock('./ui/chart', () => ({ renderChart: renderChartMock }));
+const chartsUpdateMock = vi.hoisted(() => vi.fn());
+vi.mock('./ui/charts', () => ({
+  setupCharts: () => ({ update: chartsUpdateMock }),
+}));
 const downloadCsvMock = vi.hoisted(() => vi.fn());
 vi.mock('./ui/exportCsv', () => ({ downloadCsv: downloadCsvMock }));
 
@@ -32,10 +34,11 @@ const errorMessage = (): HTMLParagraphElement =>
 const summary = (): HTMLParagraphElement =>
   byId('summary', HTMLParagraphElement);
 
+// Palavra e ocorrências (a coluna de % é conferida à parte).
 function tableRows(): (string | null)[][] {
   return Array.from(
     byId('frequency-table-body', HTMLTableSectionElement).rows,
-    (row) => Array.from(row.cells, (cell) => cell.textContent),
+    (row) => Array.from(row.cells, (cell) => cell.textContent).slice(0, 2),
   );
 }
 
@@ -56,7 +59,7 @@ describe('página (index.html + main.ts)', () => {
       indexHtml,
       'text/html',
     ).documentElement.innerHTML;
-    renderChartMock.mockClear();
+    chartsUpdateMock.mockClear();
     downloadCsvMock.mockClear();
     vi.resetModules();
     await import('./main');
@@ -79,7 +82,7 @@ describe('página (index.html + main.ts)', () => {
       const headers = Array.from(table.tHead?.rows[0]?.cells ?? [], (cell) =>
         cell.textContent?.trim(),
       );
-      expect(headers).toEqual(['Palavra', 'Ocorrências']);
+      expect(headers).toEqual(['Palavra', 'Ocorrências', '%']);
       expect(tableRows()).toEqual([[EMPTY_TABLE_MESSAGE]]);
     });
 
@@ -124,27 +127,31 @@ describe('página (index.html + main.ts)', () => {
       expect(errorMessage().hidden).toBe(true);
     });
 
-    it('envia as palavras contadas para o gráfico', () => {
-      submit('gato rato gato');
+    it('mostra a porcentagem de cada palavra e quantas há', () => {
+      submit('O gato viu o rato. O rato fugiu!');
 
-      expect(renderChartMock).toHaveBeenCalledOnce();
-      expect(renderChartMock).toHaveBeenCalledWith(
-        byId('chart-figure', HTMLElement),
-        byId('frequency-chart', HTMLCanvasElement),
-        [
-          { word: 'gato', count: 2 },
-          { word: 'rato', count: 1 },
-        ],
+      const firstRow = byId('frequency-table-body', HTMLTableSectionElement)
+        .rows[0];
+      expect(firstRow?.cells[2]?.textContent).toBe('37,5%');
+      expect(byId('table-status', HTMLParagraphElement).textContent).toBe(
+        '5 palavras.',
       );
+      expect(byId('table-search', HTMLInputElement).disabled).toBe(false);
     });
 
-    it('envia lista vazia para o gráfico quando há erro', () => {
+    it('envia as palavras contadas para os gráficos', () => {
+      submit('gato rato gato');
+
+      expect(chartsUpdateMock).toHaveBeenCalledOnce();
+      expect(chartsUpdateMock).toHaveBeenCalledWith([
+        { word: 'gato', count: 2 },
+        { word: 'rato', count: 1 },
+      ]);
+    });
+
+    it('envia lista vazia para os gráficos quando há erro', () => {
       submit('');
-      expect(renderChartMock).toHaveBeenLastCalledWith(
-        expect.any(HTMLElement),
-        expect.any(HTMLCanvasElement),
-        [],
-      );
+      expect(chartsUpdateMock).toHaveBeenLastCalledWith([]);
     });
   });
 
@@ -211,11 +218,7 @@ describe('página (index.html + main.ts)', () => {
       expect(summary().textContent).toBe(
         'Total de palavras: 5 · Palavras únicas: 4 (sem palavras comuns)',
       );
-      expect(renderChartMock).toHaveBeenLastCalledWith(
-        expect.any(HTMLElement),
-        expect.any(HTMLCanvasElement),
-        expected,
-      );
+      expect(chartsUpdateMock).toHaveBeenLastCalledWith(expected);
     });
 
     it('mostra erro quando o texto só tem palavras comuns', () => {

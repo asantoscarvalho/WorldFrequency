@@ -2,7 +2,7 @@ import type { WordCount } from '../types';
 import { tokenize } from './tokenize';
 
 // Locale fixo para que a ordem dos empates não dependa do navegador.
-const SORT_LOCALE = 'pt-BR';
+export const SORT_LOCALE = 'pt-BR';
 
 export function countWords(text: string): WordCount[] {
   const counts = new Map<string, number>();

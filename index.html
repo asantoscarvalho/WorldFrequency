@@ -69,13 +69,65 @@
       <p id="summary" class="summary" aria-live="polite"></p>
 
       <figure id="chart-figure" class="chart" hidden>
-        <figcaption>Palavras mais frequentes (até 10)</figcaption>
-        <div class="chart-container">
+        <figcaption id="chart-caption"></figcaption>
+        <div class="chart-toolbar">
+          <div class="tabs" role="tablist" aria-label="Tipo de gráfico">
+            <button
+              id="tab-columns"
+              class="tab"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-columns"
+            >
+              Colunas
+            </button>
+            <button
+              id="tab-cloud"
+              class="tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-cloud"
+              tabindex="-1"
+            >
+              Nuvem de palavras
+            </button>
+          </div>
+          <label class="inline-field">
+            Palavras no gráfico
+            <select id="top-n">
+              <option value="10">10</option>
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+        </div>
+        <div
+          id="panel-columns"
+          class="chart-container"
+          role="tabpanel"
+          aria-labelledby="tab-columns"
+        >
           <canvas id="frequency-chart" role="img"></canvas>
+        </div>
+        <div
+          id="panel-cloud"
+          class="chart-container cloud-container"
+          role="tabpanel"
+          aria-labelledby="tab-cloud"
+          hidden
+        >
+          <canvas id="word-cloud" role="img"></canvas>
+          <div id="cloud-tooltip" class="cloud-tooltip" hidden></div>
         </div>
       </figure>
 
       <div class="table-actions">
+        <label class="inline-field">
+          Buscar palavra
+          <input id="table-search" type="search" autocomplete="off" disabled />
+        </label>
         <button id="export-csv" type="button" class="secondary" disabled>
           Exportar CSV
         </button>
@@ -87,12 +139,28 @@
         </caption>
         <thead>
           <tr>
-            <th scope="col">Palavra</th>
-            <th scope="col">Ocorrências</th>
+            <th scope="col">
+              <button type="button" class="sort-button" data-sort-key="word">
+                Palavra
+              </button>
+            </th>
+            <th scope="col" aria-sort="descending">
+              <button type="button" class="sort-button" data-sort-key="count">
+                Ocorrências
+              </button>
+            </th>
+            <th scope="col">%</th>
           </tr>
         </thead>
         <tbody id="frequency-table-body"></tbody>
       </table>
+
+      <div class="table-footer">
+        <p id="table-status" class="table-status" aria-live="polite"></p>
+        <button id="show-all" type="button" class="secondary" hidden>
+          Mostrar todas
+        </button>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

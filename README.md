@@ -2,7 +2,7 @@
 
 Conta quantas vezes cada palavra aparece em um texto (ou em uma página da
 web) e mostra o resultado em uma tabela, da palavra mais frequente para a
-menos frequente, com um gráfico das 10 primeiras.
+menos frequente, com gráfico de colunas e nuvem de palavras.
 
 ![Tela do Word Frequency analisando um texto curto sobre um gato e um rato](docs/screenshot.png)
 
@@ -16,10 +16,15 @@ Projeto de nível iniciante (Tier 1). A especificação original está em
 - **Mensagens de erro:** caixa vazia (ou só com espaços), texto sem palavras
   (só números ou pontuação) e endereço inválido têm cada um sua mensagem.
 - **Resumo:** total de palavras e de palavras únicas.
-- **Gráfico de colunas** com as 10 palavras mais frequentes.
+- **Gráficos em abas:** colunas ou **nuvem de palavras**, com 10, 25 ou 50
+  palavras. Na nuvem, as palavras mais frequentes ficam maiores e mais
+  escuras; passar o mouse mostra a contagem.
+- **Tabela completa:** busca por palavra (ignora acentos: "acao" acha
+  "ação"), ordenação clicando em "Palavra" ou "Ocorrências", coluna de % e as
+  50 primeiras linhas com o botão "Mostrar todas".
 - **Filtro de palavras comuns** (artigos, preposições, pronomes…) em
   português e inglês, desligado por padrão.
-- **Exportar CSV** com o que está na tabela.
+- **Exportar CSV** com todas as palavras da análise.
 - **Análise por URL:** informe o endereço de uma página e o app extrai o texto
   principal (sem menus e rodapés) e analisa até 20.000 caracteres.
 - **Acessível e responsivo:** rótulos em todos os campos, erros e resultados
@@ -45,7 +50,9 @@ de formas diferentes no Unicode conta como a mesma letra.
 - [Vite](https://vite.dev/) + TypeScript (modo `strict`), sem framework de
   interface.
 - CSS puro.
-- [Chart.js](https://www.chartjs.org/) para o gráfico.
+- [Chart.js](https://www.chartjs.org/) para o gráfico de colunas e
+  [wordcloud2.js](https://github.com/timdream/wordcloud2.js) para a nuvem de
+  palavras.
 - [Vitest](https://vitest.dev/) + jsdom para os testes.
 - ESLint + Prettier.
 - Função serverless da [Vercel](https://vercel.com/) com

@@ -20,6 +20,7 @@ em caso de dúvida sobre requisitos, consulte-a antes de decidir.
 | Linguagem          | TypeScript (modo `strict`), sem framework de UI                             |
 | Estilo             | CSS puro                                                                    |
 | Gráfico (Fase 4)   | Chart.js                                                                    |
+| Nuvem (Fase 8)     | wordcloud2.js (pacote `wordcloud`)                                          |
 | Testes             | Vitest (+ jsdom para testes de UI)                                          |
 | Lint/format        | ESLint (typescript-eslint) + Prettier                                       |
 | Bônus URL (Fase 6) | Função serverless da Vercel em `api/` + `@mozilla/readability` + `linkedom` |
@@ -51,6 +52,10 @@ Trabalhe uma fase por vez, na ordem. Ao concluir uma fase, marque-a aqui.
       timeout, conteúdo não-HTML, página grande); bloqueio de `localhost` e IPs
       privados (SSRF); alternância Texto/URL e indicador de carregamento na UI.
 - [ ] **Fase 7 — Deploy:** publicar na Vercel e escrever o README.
+- [x] **Fase 8 — Extras visuais:** abas de gráfico (colunas e nuvem de
+      palavras com wordcloud2.js), seletor de 10/25/50 palavras e tabela com
+      busca sem acentos, ordenação pelos cabeçalhos, coluna de % e "Mostrar
+      todas" (50 linhas por padrão).
 
 ## Requisitos obrigatórios (User Stories)
 
@@ -107,12 +112,17 @@ WorldFrequency/
     │   ├── tokenize.test.ts
     │   ├── wordFrequency.ts
     │   ├── wordFrequency.test.ts
-    │   └── stopWords.ts    # Fase 5
+    │   ├── stopWords.ts    # Fase 5
+    │   ├── url.ts          # Fase 6 — validação e corte do texto de URL
+    │   └── tableView.ts    # Fase 8 — busca, ordenação e % da tabela
     └── ui/                 # tudo que toca o DOM
         ├── form.ts         # input, botão, validação, mensagens de erro
         ├── table.ts
-        ├── chart.ts        # Fase 4
-        └── exportCsv.ts    # Fase 5
+        ├── chart.ts        # Fase 4 — gráfico de colunas
+        ├── charts.ts       # Fase 8 — abas e seletor de palavras
+        ├── wordCloud.ts    # Fase 8 — nuvem de palavras
+        ├── exportCsv.ts    # Fase 5
+        └── urlSource.ts    # Fase 6 — modo URL
 ```
 
 Crie arquivos apenas quando a fase correspondente começar.

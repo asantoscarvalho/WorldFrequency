@@ -3,7 +3,7 @@ import { removeStopWords } from './core/stopWords';
 import { validateUrl } from './core/url';
 import { countWords } from './core/wordFrequency';
 import type { WordCount } from './types';
-import { renderChart } from './ui/chart';
+import { setupCharts } from './ui/charts';
 import { downloadCsv } from './ui/exportCsv';
 import {
   clearError,
@@ -14,7 +14,7 @@ import {
   showError,
   type Field,
 } from './ui/form';
-import { renderSummary, renderTable } from './ui/table';
+import { renderSummary, setupTable } from './ui/table';
 import {
   fetchPageText,
   renderSourceNote,
@@ -41,16 +41,40 @@ const translateButton = getElement('translate-button', HTMLButtonElement);
 const loadingStatus = getElement('loading', HTMLParagraphElement);
 const sourceNote = getElement('source-note', HTMLParagraphElement);
 const summary = getElement('summary', HTMLParagraphElement);
-const chartFigure = getElement('chart-figure', HTMLElement);
-const chartCanvas = getElement('frequency-chart', HTMLCanvasElement);
 const exportButton = getElement('export-csv', HTMLButtonElement);
-const tableBody = getElement('frequency-table-body', HTMLTableSectionElement);
 
-// O que está na tabela agora; é o que o botão "Exportar CSV" baixa.
+// Todas as palavras da última análise (já com o filtro de palavras comuns,
+// sem a busca nem o limite de linhas da tabela); é o que o CSV baixa.
 let visibleCounts: WordCount[] = [];
 
 setupCharCounter(input, charCount);
-renderTable(tableBody, []);
+
+const charts = setupCharts({
+  figure: getElement('chart-figure', HTMLElement),
+  caption: getElement('chart-caption', HTMLElement),
+  topN: getElement('top-n', HTMLSelectElement),
+  tabs: {
+    columns: getElement('tab-columns', HTMLButtonElement),
+    cloud: getElement('tab-cloud', HTMLButtonElement),
+  },
+  panels: {
+    columns: getElement('panel-columns', HTMLDivElement),
+    cloud: getElement('panel-cloud', HTMLDivElement),
+  },
+  columnsCanvas: getElement('frequency-chart', HTMLCanvasElement),
+  cloudCanvas: getElement('word-cloud', HTMLCanvasElement),
+  cloudTooltip: getElement('cloud-tooltip', HTMLDivElement),
+});
+
+const table = setupTable({
+  body: getElement('frequency-table-body', HTMLTableSectionElement),
+  sortButtons: Array.from(
+    document.querySelectorAll<HTMLButtonElement>('button[data-sort-key]'),
+  ),
+  search: getElement('table-search', HTMLInputElement),
+  status: getElement('table-status', HTMLParagraphElement),
+  showAll: getElement('show-all', HTMLButtonElement),
+});
 const getSource = setupSourceToggle(
   form,
   { text: textPanel, url: urlPanel },
@@ -63,9 +87,9 @@ exportButton.addEventListener('click', () => {
 
 function showResults(counts: WordCount[], stopWordsIgnored: boolean): void {
   visibleCounts = counts;
-  renderTable(tableBody, counts);
+  table.update(counts);
   renderSummary(summary, counts, stopWordsIgnored);
-  renderChart(chartFigure, chartCanvas, counts);
+  charts.update(counts);
   exportButton.disabled = counts.length === 0;
 }
 

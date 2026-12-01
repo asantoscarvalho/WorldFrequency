@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { Chart } from 'chart.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildChartData, formatOccurrences, renderChart } from './chart';
+import {
+  buildChartData,
+  describeTopWords,
+  destroyChart,
+  formatOccurrences,
+  renderChart,
+} from './chart';
 
 // O jsdom não desenha em <canvas>; um Chart falso registra criação e destruição.
 vi.mock('chart.js', () => {
@@ -45,87 +51,90 @@ describe('formatOccurrences', () => {
   });
 });
 
-describe('buildChartData', () => {
-  it('usa só as 10 palavras mais frequentes, na ordem recebida', () => {
-    const data = buildChartData(words(12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1));
-
-    expect(data.labels).toEqual([
-      'p1',
-      'p2',
-      'p3',
-      'p4',
-      'p5',
-      'p6',
-      'p7',
-      'p8',
-      'p9',
-      'p10',
-    ]);
-    expect(data.values).toEqual([12, 11, 10, 9, 8, 7, 6, 5, 4, 3]);
-  });
-
-  it('usa todas as palavras quando há menos de 10', () => {
-    const data = buildChartData(words(3, 1));
-    expect(data.labels).toEqual(['p1', 'p2']);
-    expect(data.values).toEqual([3, 1]);
-  });
-
+describe('describeTopWords', () => {
   it('descreve o gráfico em texto para leitores de tela', () => {
-    expect(buildChartData(words(3, 1)).description).toBe(
+    expect(describeTopWords('Gráfico de colunas', words(3, 1), 10)).toBe(
       'Gráfico de colunas das 2 palavras mais frequentes: ' +
         'p1, 3 ocorrências; p2, 1 ocorrência.',
     );
   });
 
-  it('usa singular na descrição quando há uma só palavra', () => {
-    expect(buildChartData(words(2)).description).toBe(
-      'Gráfico de colunas da palavra mais frequente: p1, 2 ocorrências.',
+  it('usa singular quando há uma só palavra', () => {
+    expect(describeTopWords('Nuvem de palavras', words(2), 10)).toBe(
+      'Nuvem de palavras da palavra mais frequente: p1, 2 ocorrências.',
     );
   });
 
+  it('descreve só as palavras mostradas', () => {
+    expect(describeTopWords('Gráfico', words(3, 2, 1), 2)).toContain(
+      'das 2 palavras mais frequentes',
+    );
+  });
+});
+
+describe('buildChartData', () => {
+  it('usa só as topN palavras mais frequentes, na ordem recebida', () => {
+    const data = buildChartData(words(5, 4, 3, 2, 1), 3);
+    expect(data.labels).toEqual(['p1', 'p2', 'p3']);
+    expect(data.values).toEqual([5, 4, 3]);
+  });
+
+  it('usa todas as palavras quando há menos que topN', () => {
+    const data = buildChartData(words(3, 1), 25);
+    expect(data.labels).toEqual(['p1', 'p2']);
+    expect(data.values).toEqual([3, 1]);
+  });
+
+  it('aceita 50 palavras', () => {
+    const counts = Array.from({ length: 60 }, (_, index) => 60 - index);
+    expect(buildChartData(words(...counts), 50).labels).toHaveLength(50);
+  });
+
   it('retorna dados vazios quando não há palavras', () => {
-    const data = buildChartData([]);
+    const data = buildChartData([], 10);
     expect(data.labels).toEqual([]);
     expect(data.values).toEqual([]);
   });
 });
 
-describe('renderChart', () => {
-  let figure: HTMLElement;
+describe('renderChart / destroyChart', () => {
   let canvas: HTMLCanvasElement;
 
   beforeEach(() => {
-    figure = document.createElement('figure');
-    figure.hidden = true;
     canvas = document.createElement('canvas');
-    figure.append(canvas);
   });
 
-  it('mostra a figura, cria o gráfico e descreve o conteúdo', () => {
-    renderChart(figure, canvas, words(2, 1));
+  it('cria o gráfico e descreve o conteúdo', () => {
+    renderChart(canvas, words(2, 1), 10);
 
-    expect(figure.hidden).toBe(false);
     expect(Chart.getChart(canvas)).toBeDefined();
     expect(canvas.getAttribute('aria-label')).toBe(
-      buildChartData(words(2, 1)).description,
+      buildChartData(words(2, 1), 10).description,
     );
   });
 
   it('destrói o gráfico anterior antes de criar outro', () => {
-    renderChart(figure, canvas, words(2));
+    renderChart(canvas, words(2), 10);
     const first = Chart.getChart(canvas);
 
-    renderChart(figure, canvas, words(5));
+    renderChart(canvas, words(5), 10);
 
     expect(first?.destroy).toHaveBeenCalledOnce();
     expect(Chart.getChart(canvas)).not.toBe(first);
   });
 
-  it('esconde a figura e remove o gráfico quando não há palavras', () => {
-    renderChart(figure, canvas, words(2));
-    renderChart(figure, canvas, []);
+  it('não cria gráfico quando não há palavras', () => {
+    renderChart(canvas, words(2), 10);
+    renderChart(canvas, [], 10);
 
-    expect(figure.hidden).toBe(true);
+    expect(Chart.getChart(canvas)).toBeUndefined();
+    expect(canvas.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('destroyChart remove o gráfico e a descrição', () => {
+    renderChart(canvas, words(2), 10);
+    destroyChart(canvas);
+
     expect(Chart.getChart(canvas)).toBeUndefined();
     expect(canvas.hasAttribute('aria-label')).toBe(false);
   });

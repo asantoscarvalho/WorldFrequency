@@ -36,7 +36,7 @@ Trabalhe uma fase por vez, na ordem. Ao concluir uma fase, marque-a aqui.
 - [x] **Fase 1 — Lógica de contagem (sem UI):** função pura
       `countWords(text)` em `src/core/`, com tokenização Unicode, normalização
       e ordenação. Testes unitários completos.
-- [ ] **Fase 2 — UI mínima:** `textarea` (`maxlength="2048"`), botão
+- [x] **Fase 2 — UI mínima:** `textarea` (`maxlength="2048"`), botão
       "Translate" e tabela renderizada a partir de `countWords`.
 - [ ] **Fase 3 — Validação e UX:** mensagem de erro para entrada vazia,
       contador de caracteres, total de palavras / palavras únicas, estado vazio

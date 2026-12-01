@@ -1,0 +1,50 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest';
+import { renderTable } from './table';
+
+function readRows(body: HTMLTableSectionElement): string[][] {
+  return Array.from(body.rows, (row) =>
+    Array.from(row.cells, (cell) => cell.textContent ?? ''),
+  );
+}
+
+describe('renderTable', () => {
+  let body: HTMLTableSectionElement;
+
+  beforeEach(() => {
+    body = document.createElement('tbody');
+  });
+
+  it('cria uma linha por palavra, na ordem recebida', () => {
+    renderTable(body, [
+      { word: 'gato', count: 2 },
+      { word: 'cão', count: 1 },
+    ]);
+
+    expect(readRows(body)).toEqual([
+      ['gato', '2'],
+      ['cão', '1'],
+    ]);
+  });
+
+  it('substitui as linhas de uma análise anterior', () => {
+    renderTable(body, [{ word: 'antigo', count: 5 }]);
+    renderTable(body, [{ word: 'novo', count: 1 }]);
+
+    expect(readRows(body)).toEqual([['novo', '1']]);
+  });
+
+  it('esvazia a tabela quando não há palavras', () => {
+    renderTable(body, [{ word: 'antigo', count: 5 }]);
+    renderTable(body, []);
+
+    expect(body.rows).toHaveLength(0);
+  });
+
+  it('insere o conteúdo como texto, não como HTML', () => {
+    renderTable(body, [{ word: '<img src=x>', count: 1 }]);
+
+    expect(body.querySelector('img')).toBeNull();
+    expect(readRows(body)).toEqual([['<img src=x>', '1']]);
+  });
+});

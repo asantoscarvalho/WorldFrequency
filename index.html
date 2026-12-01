@@ -6,8 +6,27 @@
     <title>Word Frequency</title>
   </head>
   <body>
-    <main id="app">
+    <main>
       <h1>Word Frequency</h1>
+
+      <form id="text-form">
+        <label for="text-input">Texto para analisar</label>
+        <textarea id="text-input" maxlength="2048" rows="8"></textarea>
+        <button type="submit">Translate</button>
+      </form>
+
+      <table id="frequency-table">
+        <caption>
+          Frequência das palavras
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Palavra</th>
+            <th scope="col">Ocorrências</th>
+          </tr>
+        </thead>
+        <tbody id="frequency-table-body"></tbody>
+      </table>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

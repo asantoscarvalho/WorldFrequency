@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { renderTable } from './table';
+import { EMPTY_TABLE_MESSAGE, renderSummary, renderTable } from './table';
 
 function readRows(body: HTMLTableSectionElement): string[][] {
   return Array.from(body.rows, (row) =>
@@ -34,11 +34,12 @@ describe('renderTable', () => {
     expect(readRows(body)).toEqual([['novo', '1']]);
   });
 
-  it('esvazia a tabela quando não há palavras', () => {
+  it('mostra uma linha de estado vazio quando não há palavras', () => {
     renderTable(body, [{ word: 'antigo', count: 5 }]);
     renderTable(body, []);
 
-    expect(body.rows).toHaveLength(0);
+    expect(readRows(body)).toEqual([[EMPTY_TABLE_MESSAGE]]);
+    expect(body.rows[0]?.cells[0]?.colSpan).toBe(2);
   });
 
   it('insere o conteúdo como texto, não como HTML', () => {
@@ -46,5 +47,32 @@ describe('renderTable', () => {
 
     expect(body.querySelector('img')).toBeNull();
     expect(readRows(body)).toEqual([['<img src=x>', '1']]);
+  });
+});
+
+describe('renderSummary', () => {
+  let summary: HTMLParagraphElement;
+
+  beforeEach(() => {
+    summary = document.createElement('p');
+  });
+
+  it('mostra o total de palavras e de palavras únicas', () => {
+    renderSummary(summary, [
+      { word: 'o', count: 3 },
+      { word: 'rato', count: 2 },
+      { word: 'gato', count: 1 },
+    ]);
+
+    expect(summary.textContent).toBe(
+      'Total de palavras: 6 · Palavras únicas: 3',
+    );
+  });
+
+  it('fica vazio quando não há palavras', () => {
+    renderSummary(summary, [{ word: 'antigo', count: 1 }]);
+    renderSummary(summary, []);
+
+    expect(summary.textContent).toBe('');
   });
 });

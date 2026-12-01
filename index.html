@@ -8,12 +8,24 @@
   <body>
     <main>
       <h1>Word Frequency</h1>
+      <p class="intro">
+        Descubra quantas vezes cada palavra aparece em um texto.
+      </p>
 
       <form id="text-form">
         <label for="text-input">Texto para analisar</label>
-        <textarea id="text-input" maxlength="2048" rows="8"></textarea>
+        <textarea
+          id="text-input"
+          maxlength="2048"
+          rows="8"
+          aria-describedby="char-count input-error"
+        ></textarea>
+        <p id="char-count" class="char-count">0 / 2048 caracteres</p>
+        <p id="input-error" class="error" role="alert" hidden></p>
         <button type="submit">Translate</button>
       </form>
+
+      <p id="summary" class="summary" aria-live="polite"></p>
 
       <table id="frequency-table">
         <caption>

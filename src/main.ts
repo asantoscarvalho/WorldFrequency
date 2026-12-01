@@ -1,7 +1,13 @@
 import './styles.css';
 import { countWords } from './core/wordFrequency';
-import { onTextSubmit } from './ui/form';
-import { renderTable } from './ui/table';
+import {
+  clearError,
+  getInputError,
+  onTextSubmit,
+  setupCharCounter,
+  showError,
+} from './ui/form';
+import { renderSummary, renderTable } from './ui/table';
 
 function getElement<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);
@@ -13,8 +19,25 @@ function getElement<T extends HTMLElement>(id: string, type: new () => T): T {
 
 const form = getElement('text-form', HTMLFormElement);
 const input = getElement('text-input', HTMLTextAreaElement);
+const charCount = getElement('char-count', HTMLParagraphElement);
+const errorMessage = getElement('input-error', HTMLParagraphElement);
+const summary = getElement('summary', HTMLParagraphElement);
 const tableBody = getElement('frequency-table-body', HTMLTableSectionElement);
 
+setupCharCounter(input, charCount);
+renderTable(tableBody, []);
+
 onTextSubmit(form, input, (text) => {
-  renderTable(tableBody, countWords(text));
+  const counts = countWords(text);
+  const error = getInputError(text, counts);
+
+  if (error) {
+    showError(errorMessage, input, error);
+    input.focus();
+  } else {
+    clearError(errorMessage, input);
+  }
+
+  renderTable(tableBody, counts);
+  renderSummary(summary, counts);
 });

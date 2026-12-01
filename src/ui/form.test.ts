@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { onTextSubmit } from './form';
+import {
+  EMPTY_INPUT_MESSAGE,
+  NO_WORDS_MESSAGE,
+  clearError,
+  getInputError,
+  onTextSubmit,
+  setupCharCounter,
+  showError,
+} from './form';
 
 function createForm(): {
   form: HTMLFormElement;
@@ -14,6 +22,11 @@ function createForm(): {
   form.append(input, button);
   document.body.replaceChildren(form);
   return { form, input, button };
+}
+
+function typeText(input: HTMLTextAreaElement, text: string): void {
+  input.value = text;
+  input.dispatchEvent(new Event('input'));
 }
 
 describe('onTextSubmit', () => {
@@ -37,5 +50,81 @@ describe('onTextSubmit', () => {
     form.dispatchEvent(event);
 
     expect(event.defaultPrevented).toBe(true);
+  });
+});
+
+describe('getInputError', () => {
+  it('acusa texto vazio', () => {
+    expect(getInputError('', [])).toBe(EMPTY_INPUT_MESSAGE);
+  });
+
+  it('trata texto só com espaços em branco como vazio', () => {
+    expect(getInputError(' \n\t ', [])).toBe(EMPTY_INPUT_MESSAGE);
+  });
+
+  it('acusa texto sem palavras (só números ou pontuação)', () => {
+    expect(getInputError('123 !!!', [])).toBe(NO_WORDS_MESSAGE);
+  });
+
+  it('aceita texto com palavras', () => {
+    expect(getInputError('olá', [{ word: 'olá', count: 1 }])).toBeNull();
+  });
+});
+
+describe('showError / clearError', () => {
+  it('mostra a mensagem e marca a caixa como inválida', () => {
+    const input = document.createElement('textarea');
+    const error = document.createElement('p');
+    error.hidden = true;
+
+    showError(error, input, 'Algo deu errado');
+
+    expect(error.hidden).toBe(false);
+    expect(error.textContent).toBe('Algo deu errado');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('esconde a mensagem e remove a marcação de inválida', () => {
+    const input = document.createElement('textarea');
+    const error = document.createElement('p');
+    showError(error, input, 'Algo deu errado');
+
+    clearError(error, input);
+
+    expect(error.hidden).toBe(true);
+    expect(error.textContent).toBe('');
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+  });
+});
+
+describe('setupCharCounter', () => {
+  function createCounter(): {
+    input: HTMLTextAreaElement;
+    counter: HTMLParagraphElement;
+  } {
+    const input = document.createElement('textarea');
+    input.maxLength = 2048;
+    const counter = document.createElement('p');
+    setupCharCounter(input, counter);
+    return { input, counter };
+  }
+
+  it('começa em zero', () => {
+    const { counter } = createCounter();
+    expect(counter.textContent).toBe('0 / 2048 caracteres');
+  });
+
+  it('atualiza a cada digitação', () => {
+    const { input, counter } = createCounter();
+    typeText(input, 'olá');
+    expect(counter.textContent).toBe('3 / 2048 caracteres');
+  });
+
+  it('avisa quando o limite de 2048 caracteres é atingido', () => {
+    const { input, counter } = createCounter();
+    typeText(input, 'a'.repeat(2048));
+    expect(counter.textContent).toBe(
+      '2048 / 2048 caracteres (limite atingido)',
+    );
   });
 });

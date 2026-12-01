@@ -38,7 +38,7 @@ Trabalhe uma fase por vez, na ordem. Ao concluir uma fase, marque-a aqui.
       e ordenação. Testes unitários completos.
 - [x] **Fase 2 — UI mínima:** `textarea` (`maxlength="2048"`), botão
       "Translate" e tabela renderizada a partir de `countWords`.
-- [ ] **Fase 3 — Validação e UX:** mensagem de erro para entrada vazia,
+- [x] **Fase 3 — Validação e UX:** mensagem de erro para entrada vazia,
       contador de caracteres, total de palavras / palavras únicas, estado vazio
       da tabela, layout responsivo e acessibilidade (labels, `aria-live`).
       → **Ao fim desta fase, todos os requisitos obrigatórios estão cumpridos.**

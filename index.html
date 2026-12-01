@@ -22,6 +22,11 @@
         ></textarea>
         <p id="char-count" class="char-count">0 / 2048 caracteres</p>
         <p id="input-error" class="error" role="alert" hidden></p>
+        <label class="checkbox">
+          <input id="ignore-stop-words" type="checkbox" />
+          Ignorar palavras comuns (artigos, preposições, pronomes…) em português
+          e inglês
+        </label>
         <button type="submit">Translate</button>
       </form>
 
@@ -33,6 +38,12 @@
           <canvas id="frequency-chart" role="img"></canvas>
         </div>
       </figure>
+
+      <div class="table-actions">
+        <button id="export-csv" type="button" class="secondary" disabled>
+          Exportar CSV
+        </button>
+      </div>
 
       <table id="frequency-table">
         <caption>

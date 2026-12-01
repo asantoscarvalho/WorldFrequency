@@ -1,13 +1,20 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../index.html?raw';
-import { EMPTY_INPUT_MESSAGE, NO_WORDS_MESSAGE } from './ui/form';
+import {
+  EMPTY_INPUT_MESSAGE,
+  NO_WORDS_MESSAGE,
+  ONLY_STOP_WORDS_MESSAGE,
+} from './ui/form';
 import { EMPTY_TABLE_MESSAGE } from './ui/table';
 
-// O jsdom não desenha em <canvas>; aqui só conferimos que a página chama o
-// gráfico com os dados certos (o gráfico tem seus próprios testes).
+// O jsdom não desenha em <canvas> nem baixa arquivos; aqui só conferimos que a
+// página chama o gráfico e a exportação com os dados certos (os dois módulos
+// têm seus próprios testes).
 const renderChartMock = vi.hoisted(() => vi.fn());
 vi.mock('./ui/chart', () => ({ renderChart: renderChartMock }));
+const downloadCsvMock = vi.hoisted(() => vi.fn());
+vi.mock('./ui/exportCsv', () => ({ downloadCsv: downloadCsvMock }));
 
 function byId<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);
@@ -31,6 +38,11 @@ function tableRows(): (string | null)[][] {
   );
 }
 
+const ignoreStopWords = (): HTMLInputElement =>
+  byId('ignore-stop-words', HTMLInputElement);
+const exportButton = (): HTMLButtonElement =>
+  byId('export-csv', HTMLButtonElement);
+
 function submit(text: string): void {
   input().value = text;
   byId('text-form', HTMLFormElement).querySelector('button')?.click();
@@ -44,6 +56,7 @@ describe('página (index.html + main.ts)', () => {
       'text/html',
     ).documentElement.innerHTML;
     renderChartMock.mockClear();
+    downloadCsvMock.mockClear();
     vi.resetModules();
     await import('./main');
   });
@@ -170,6 +183,71 @@ describe('página (index.html + main.ts)', () => {
       expect(errorMessage().hidden).toBe(true);
       expect(input().hasAttribute('aria-invalid')).toBe(false);
       expect(tableRows()).toEqual([['gato', '1']]);
+    });
+  });
+
+  describe('palavras comuns', () => {
+    it('começa com o filtro desligado e com rótulo', () => {
+      expect(ignoreStopWords().checked).toBe(false);
+      expect(ignoreStopWords().labels?.[0]?.textContent).toContain(
+        'Ignorar palavras comuns',
+      );
+    });
+
+    it('com o filtro ligado, remove palavras comuns da tabela e do gráfico', () => {
+      ignoreStopWords().checked = true;
+      submit('O gato viu o rato. O rato fugiu!');
+
+      const expected = [
+        { word: 'rato', count: 2 },
+        { word: 'fugiu', count: 1 },
+        { word: 'gato', count: 1 },
+        { word: 'viu', count: 1 },
+      ];
+      expect(tableRows()).toEqual(
+        expected.map(({ word, count }) => [word, String(count)]),
+      );
+      expect(summary().textContent).toBe(
+        'Total de palavras: 5 · Palavras únicas: 4 (sem palavras comuns)',
+      );
+      expect(renderChartMock).toHaveBeenLastCalledWith(
+        expect.any(HTMLElement),
+        expect.any(HTMLCanvasElement),
+        expected,
+      );
+    });
+
+    it('mostra erro quando o texto só tem palavras comuns', () => {
+      ignoreStopWords().checked = true;
+      submit('o de the of');
+
+      expect(errorMessage().textContent).toBe(ONLY_STOP_WORDS_MESSAGE);
+      expect(tableRows()).toEqual([[EMPTY_TABLE_MESSAGE]]);
+    });
+  });
+
+  describe('exportar CSV', () => {
+    it('começa com o botão desativado', () => {
+      expect(exportButton().disabled).toBe(true);
+      expect(exportButton().textContent?.trim()).toBe('Exportar CSV');
+    });
+
+    it('ativa o botão depois de uma análise e baixa o que está na tabela', () => {
+      ignoreStopWords().checked = true;
+      submit('o gato e o gato');
+
+      expect(exportButton().disabled).toBe(false);
+      exportButton().click();
+      expect(downloadCsvMock).toHaveBeenCalledWith([
+        { word: 'gato', count: 2 },
+      ]);
+    });
+
+    it('desativa o botão quando a análise dá erro', () => {
+      submit('gato');
+      submit('');
+
+      expect(exportButton().disabled).toBe(true);
     });
   });
 });

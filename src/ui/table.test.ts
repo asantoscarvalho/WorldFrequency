@@ -69,6 +69,14 @@ describe('renderSummary', () => {
     );
   });
 
+  it('avisa quando as palavras comuns foram ignoradas', () => {
+    renderSummary(summary, [{ word: 'gato', count: 2 }], true);
+
+    expect(summary.textContent).toBe(
+      'Total de palavras: 2 · Palavras únicas: 1 (sem palavras comuns)',
+    );
+  });
+
   it('fica vazio quando não há palavras', () => {
     renderSummary(summary, [{ word: 'antigo', count: 1 }]);
     renderSummary(summary, []);

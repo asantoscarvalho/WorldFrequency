@@ -44,7 +44,7 @@ Trabalhe uma fase por vez, na ordem. Ao concluir uma fase, marque-a aqui.
       → **Ao fim desta fase, todos os requisitos obrigatórios estão cumpridos.**
 - [x] **Fase 4 — Gráfico (Bônus 1):** gráfico de colunas do top N com
       Chart.js; opcionalmente alternar para gráfico de bolhas.
-- [ ] **Fase 5 — Extras de análise:** filtro de stop words (PT/EN) e
+- [x] **Fase 5 — Extras de análise:** filtro de stop words (PT/EN) e
       exportação CSV.
 - [ ] **Fase 6 — Análise por URL (Bônus 2):** função serverless que valida a
       URL, busca a página e extrai o texto; tratamento de erros (URL inválida,

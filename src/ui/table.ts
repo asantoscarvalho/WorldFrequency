@@ -28,14 +28,19 @@ export function renderTable(
   body.replaceChildren(...tableRows);
 }
 
-export function renderSummary(summary: HTMLElement, rows: WordCount[]): void {
+export function renderSummary(
+  summary: HTMLElement,
+  rows: WordCount[],
+  stopWordsIgnored = false,
+): void {
   if (rows.length === 0) {
     summary.textContent = '';
     return;
   }
 
   const total = rows.reduce((sum, { count }) => sum + count, 0);
-  summary.textContent = `Total de palavras: ${total} · Palavras únicas: ${rows.length}`;
+  const note = stopWordsIgnored ? ' (sem palavras comuns)' : '';
+  summary.textContent = `Total de palavras: ${total} · Palavras únicas: ${rows.length}${note}`;
 }
 
 function createEmptyRow(): HTMLTableRowElement {

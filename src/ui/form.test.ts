@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   EMPTY_INPUT_MESSAGE,
   NO_WORDS_MESSAGE,
+  ONLY_STOP_WORDS_MESSAGE,
   clearError,
   getInputError,
   onTextSubmit,
@@ -68,6 +69,22 @@ describe('getInputError', () => {
 
   it('aceita texto com palavras', () => {
     expect(getInputError('olá', [{ word: 'olá', count: 1 }])).toBeNull();
+  });
+
+  it('acusa quando o filtro remove todas as palavras', () => {
+    expect(getInputError('o de', [{ word: 'o', count: 1 }], [])).toBe(
+      ONLY_STOP_WORDS_MESSAGE,
+    );
+  });
+
+  it('aceita quando sobram palavras depois do filtro', () => {
+    const counts = [
+      { word: 'o', count: 1 },
+      { word: 'gato', count: 1 },
+    ];
+    expect(
+      getInputError('o gato', counts, [{ word: 'gato', count: 1 }]),
+    ).toBeNull();
   });
 });
 

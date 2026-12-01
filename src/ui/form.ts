@@ -4,6 +4,8 @@ export const EMPTY_INPUT_MESSAGE =
   'Digite ou cole um texto antes de clicar em "Translate".';
 export const NO_WORDS_MESSAGE =
   'O texto não tem palavras para contar, apenas números, pontuação ou símbolos.';
+export const ONLY_STOP_WORDS_MESSAGE =
+  'O texto só tem palavras comuns. Desmarque "Ignorar palavras comuns" para ver a contagem.';
 
 export function onTextSubmit(
   form: HTMLFormElement,
@@ -16,16 +18,22 @@ export function onTextSubmit(
   });
 }
 
-// Recebe a contagem já feita para não tokenizar o texto duas vezes.
+// Recebe as contagens já feitas para não tokenizar o texto duas vezes:
+// `counts` com todas as palavras e `visibleCounts` depois do filtro de
+// palavras comuns (igual a `counts` quando o filtro está desligado).
 export function getInputError(
   text: string,
   counts: WordCount[],
+  visibleCounts: WordCount[] = counts,
 ): string | null {
   if (text.trim() === '') {
     return EMPTY_INPUT_MESSAGE;
   }
   if (counts.length === 0) {
     return NO_WORDS_MESSAGE;
+  }
+  if (visibleCounts.length === 0) {
+    return ONLY_STOP_WORDS_MESSAGE;
   }
   return null;
 }

@@ -42,7 +42,7 @@ Trabalhe uma fase por vez, na ordem. Ao concluir uma fase, marque-a aqui.
       contador de caracteres, total de palavras / palavras únicas, estado vazio
       da tabela, layout responsivo e acessibilidade (labels, `aria-live`).
       → **Ao fim desta fase, todos os requisitos obrigatórios estão cumpridos.**
-- [ ] **Fase 4 — Gráfico (Bônus 1):** gráfico de colunas do top N com
+- [x] **Fase 4 — Gráfico (Bônus 1):** gráfico de colunas do top N com
       Chart.js; opcionalmente alternar para gráfico de bolhas.
 - [ ] **Fase 5 — Extras de análise:** filtro de stop words (PT/EN) e
       exportação CSV.

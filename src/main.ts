@@ -7,6 +7,7 @@ import {
   setupCharCounter,
   showError,
 } from './ui/form';
+import { renderChart } from './ui/chart';
 import { renderSummary, renderTable } from './ui/table';
 
 function getElement<T extends HTMLElement>(id: string, type: new () => T): T {
@@ -23,6 +24,8 @@ const charCount = getElement('char-count', HTMLParagraphElement);
 const errorMessage = getElement('input-error', HTMLParagraphElement);
 const summary = getElement('summary', HTMLParagraphElement);
 const tableBody = getElement('frequency-table-body', HTMLTableSectionElement);
+const chartFigure = getElement('chart-figure', HTMLElement);
+const chartCanvas = getElement('frequency-chart', HTMLCanvasElement);
 
 setupCharCounter(input, charCount);
 renderTable(tableBody, []);
@@ -40,4 +43,5 @@ onTextSubmit(form, input, (text) => {
 
   renderTable(tableBody, counts);
   renderSummary(summary, counts);
+  renderChart(chartFigure, chartCanvas, counts);
 });

@@ -103,6 +103,20 @@ button:focus-visible {
   display: none;
 }
 
+.chart {
+  margin: 0 0 1.5rem;
+}
+
+.chart figcaption {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.chart-container {
+  position: relative;
+  height: 18rem;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -144,5 +158,9 @@ td:last-child {
 
   button {
     align-self: stretch;
+  }
+
+  .chart-container {
+    height: 14rem;
   }
 }

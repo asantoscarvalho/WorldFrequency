@@ -4,6 +4,11 @@ import indexHtml from '../index.html?raw';
 import { EMPTY_INPUT_MESSAGE, NO_WORDS_MESSAGE } from './ui/form';
 import { EMPTY_TABLE_MESSAGE } from './ui/table';
 
+// O jsdom não desenha em <canvas>; aqui só conferimos que a página chama o
+// gráfico com os dados certos (o gráfico tem seus próprios testes).
+const renderChartMock = vi.hoisted(() => vi.fn());
+vi.mock('./ui/chart', () => ({ renderChart: renderChartMock }));
+
 function byId<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);
   if (!(element instanceof type)) {
@@ -38,6 +43,7 @@ describe('página (index.html + main.ts)', () => {
       indexHtml,
       'text/html',
     ).documentElement.innerHTML;
+    renderChartMock.mockClear();
     vi.resetModules();
     await import('./main');
   });
@@ -71,6 +77,13 @@ describe('página (index.html + main.ts)', () => {
       expect(summary().textContent).toBe('');
     });
 
+    it('começa com o gráfico escondido', () => {
+      expect(byId('chart-figure', HTMLElement).hidden).toBe(true);
+      expect(
+        byId('frequency-chart', HTMLCanvasElement).getAttribute('role'),
+      ).toBe('img');
+    });
+
     it('liga a caixa de texto ao contador e à mensagem de erro', () => {
       expect(input().getAttribute('aria-describedby')).toBe(
         'char-count input-error',
@@ -95,6 +108,29 @@ describe('página (index.html + main.ts)', () => {
         'Total de palavras: 8 · Palavras únicas: 5',
       );
       expect(errorMessage().hidden).toBe(true);
+    });
+
+    it('envia as palavras contadas para o gráfico', () => {
+      submit('gato rato gato');
+
+      expect(renderChartMock).toHaveBeenCalledOnce();
+      expect(renderChartMock).toHaveBeenCalledWith(
+        byId('chart-figure', HTMLElement),
+        byId('frequency-chart', HTMLCanvasElement),
+        [
+          { word: 'gato', count: 2 },
+          { word: 'rato', count: 1 },
+        ],
+      );
+    });
+
+    it('envia lista vazia para o gráfico quando há erro', () => {
+      submit('');
+      expect(renderChartMock).toHaveBeenLastCalledWith(
+        expect.any(HTMLElement),
+        expect.any(HTMLCanvasElement),
+        [],
+      );
     });
   });
 

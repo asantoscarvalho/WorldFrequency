@@ -51,7 +51,9 @@ Trabalhe uma fase por vez, na ordem. Ao concluir uma fase, marque-a aqui.
       URL, busca a página e extrai o texto; tratamento de erros (URL inválida,
       timeout, conteúdo não-HTML, página grande); bloqueio de `localhost` e IPs
       privados (SSRF); alternância Texto/URL e indicador de carregamento na UI.
-- [ ] **Fase 7 — Deploy:** publicar na Vercel e escrever o README.
+- [x] **Fase 7 — Deploy:** publicar na Vercel e escrever o README.
+      Produção: https://world-frequency.vercel.app (projeto Vercel
+      `world-frequency`).
 - [x] **Fase 8 — Extras visuais:** abas de gráfico (colunas e nuvem de
       palavras com wordcloud2.js), seletor de 10/25/50 palavras e tabela com
       busca sem acentos, ordenação pelos cabeçalhos, coluna de % e "Mostrar

@@ -4,6 +4,8 @@ Conta quantas vezes cada palavra aparece em um texto (ou em uma página da
 web) e mostra o resultado em uma tabela, da palavra mais frequente para a
 menos frequente, com gráfico de colunas e nuvem de palavras.
 
+**Use online:** <https://world-frequency.vercel.app>
+
 ![Tela do Word Frequency analisando um texto curto sobre um gato e um rato](docs/screenshot.png)
 
 Projeto de nível iniciante (Tier 1). A especificação original está em

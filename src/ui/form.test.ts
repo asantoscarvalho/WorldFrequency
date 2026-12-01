@@ -2,11 +2,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   EMPTY_INPUT_MESSAGE,
+  LOADING_MESSAGE,
   NO_WORDS_MESSAGE,
   ONLY_STOP_WORDS_MESSAGE,
   clearError,
   getInputError,
   onTextSubmit,
+  setLoading,
   setupCharCounter,
   showError,
 } from './form';
@@ -111,6 +113,36 @@ describe('showError / clearError', () => {
     expect(error.hidden).toBe(true);
     expect(error.textContent).toBe('');
     expect(input.hasAttribute('aria-invalid')).toBe(false);
+  });
+});
+
+describe('clearError com vários campos', () => {
+  it('remove a marcação de inválido de todos os campos', () => {
+    const textarea = document.createElement('textarea');
+    const urlInput = document.createElement('input');
+    const error = document.createElement('p');
+    showError(error, urlInput, 'erro');
+    textarea.setAttribute('aria-invalid', 'true');
+
+    clearError(error, textarea, urlInput);
+
+    expect(textarea.hasAttribute('aria-invalid')).toBe(false);
+    expect(urlInput.hasAttribute('aria-invalid')).toBe(false);
+  });
+});
+
+describe('setLoading', () => {
+  it('desativa o botão e mostra o aviso enquanto carrega', () => {
+    const button = document.createElement('button');
+    const status = document.createElement('p');
+
+    setLoading(button, status, true);
+    expect(button.disabled).toBe(true);
+    expect(status.textContent).toBe(LOADING_MESSAGE);
+
+    setLoading(button, status, false);
+    expect(button.disabled).toBe(false);
+    expect(status.textContent).toBe('');
   });
 });
 

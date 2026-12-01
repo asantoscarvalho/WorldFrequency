@@ -1,5 +1,6 @@
 import './styles.css';
 import { removeStopWords } from './core/stopWords';
+import { validateUrl } from './core/url';
 import { countWords } from './core/wordFrequency';
 import type { WordCount } from './types';
 import { renderChart } from './ui/chart';
@@ -8,10 +9,17 @@ import {
   clearError,
   getInputError,
   onTextSubmit,
+  setLoading,
   setupCharCounter,
   showError,
+  type Field,
 } from './ui/form';
 import { renderSummary, renderTable } from './ui/table';
+import {
+  fetchPageText,
+  renderSourceNote,
+  setupSourceToggle,
+} from './ui/urlSource';
 
 function getElement<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);
@@ -22,10 +30,16 @@ function getElement<T extends HTMLElement>(id: string, type: new () => T): T {
 }
 
 const form = getElement('text-form', HTMLFormElement);
+const textPanel = getElement('text-panel', HTMLDivElement);
+const urlPanel = getElement('url-panel', HTMLDivElement);
 const input = getElement('text-input', HTMLTextAreaElement);
+const urlInput = getElement('url-input', HTMLInputElement);
 const charCount = getElement('char-count', HTMLParagraphElement);
 const errorMessage = getElement('input-error', HTMLParagraphElement);
 const ignoreStopWords = getElement('ignore-stop-words', HTMLInputElement);
+const translateButton = getElement('translate-button', HTMLButtonElement);
+const loadingStatus = getElement('loading', HTMLParagraphElement);
+const sourceNote = getElement('source-note', HTMLParagraphElement);
 const summary = getElement('summary', HTMLParagraphElement);
 const chartFigure = getElement('chart-figure', HTMLElement);
 const chartCanvas = getElement('frequency-chart', HTMLCanvasElement);
@@ -37,26 +51,74 @@ let visibleCounts: WordCount[] = [];
 
 setupCharCounter(input, charCount);
 renderTable(tableBody, []);
+const getSource = setupSourceToggle(
+  form,
+  { text: textPanel, url: urlPanel },
+  () => clearError(errorMessage, input, urlInput),
+);
 
 exportButton.addEventListener('click', () => {
   downloadCsv(visibleCounts);
 });
 
-onTextSubmit(form, input, (text) => {
+function showResults(counts: WordCount[], stopWordsIgnored: boolean): void {
+  visibleCounts = counts;
+  renderTable(tableBody, counts);
+  renderSummary(summary, counts, stopWordsIgnored);
+  renderChart(chartFigure, chartCanvas, counts);
+  exportButton.disabled = counts.length === 0;
+}
+
+function fail(field: Field, message: string): void {
+  showError(errorMessage, field, message);
+  field.focus();
+  showResults([], false);
+}
+
+// Conta as palavras de um texto (digitado ou extraído de uma página).
+function analyze(text: string, field: Field): void {
   const counts = countWords(text);
   const stopWordsIgnored = ignoreStopWords.checked;
-  visibleCounts = stopWordsIgnored ? removeStopWords(counts) : counts;
-  const error = getInputError(text, counts, visibleCounts);
+  const shown = stopWordsIgnored ? removeStopWords(counts) : counts;
+  const error = getInputError(text, counts, shown);
 
   if (error) {
-    showError(errorMessage, input, error);
-    input.focus();
-  } else {
-    clearError(errorMessage, input);
+    fail(field, error);
+    return;
+  }
+  clearError(errorMessage, input, urlInput);
+  showResults(shown, stopWordsIgnored);
+}
+
+async function analyzeUrl(): Promise<void> {
+  const validation = validateUrl(urlInput.value);
+  if (!validation.ok) {
+    renderSourceNote(sourceNote, null);
+    fail(urlInput, validation.error);
+    return;
   }
 
-  renderTable(tableBody, visibleCounts);
-  renderSummary(summary, visibleCounts, stopWordsIgnored);
-  renderChart(chartFigure, chartCanvas, visibleCounts);
-  exportButton.disabled = visibleCounts.length === 0;
+  setLoading(translateButton, loadingStatus, true);
+  try {
+    const page = await fetchPageText(validation.url.href);
+    renderSourceNote(sourceNote, page);
+    analyze(page.text, urlInput);
+  } catch (error) {
+    renderSourceNote(sourceNote, null);
+    fail(urlInput, error instanceof Error ? error.message : String(error));
+  } finally {
+    setLoading(translateButton, loadingStatus, false);
+  }
+}
+
+onTextSubmit(form, input, (text) => {
+  if (translateButton.disabled) {
+    return; // Ainda buscando a página anterior.
+  }
+  if (getSource() === 'url') {
+    void analyzeUrl();
+    return;
+  }
+  renderSourceNote(sourceNote, null);
+  analyze(text, input);
 });

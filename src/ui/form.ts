@@ -38,9 +38,13 @@ export function getInputError(
   return null;
 }
 
+export type Field = HTMLInputElement | HTMLTextAreaElement;
+
+export const LOADING_MESSAGE = 'Carregando a página…';
+
 export function showError(
   error: HTMLElement,
-  input: HTMLTextAreaElement,
+  input: Field,
   message: string,
 ): void {
   error.textContent = message;
@@ -48,13 +52,22 @@ export function showError(
   input.setAttribute('aria-invalid', 'true');
 }
 
-export function clearError(
-  error: HTMLElement,
-  input: HTMLTextAreaElement,
-): void {
+export function clearError(error: HTMLElement, ...inputs: Field[]): void {
   error.textContent = '';
   error.hidden = true;
-  input.removeAttribute('aria-invalid');
+  for (const input of inputs) {
+    input.removeAttribute('aria-invalid');
+  }
+}
+
+// Durante a busca da página: botão desativado e aviso para leitores de tela.
+export function setLoading(
+  button: HTMLButtonElement,
+  status: HTMLElement,
+  loading: boolean,
+): void {
+  button.disabled = loading;
+  status.textContent = loading ? LOADING_MESSAGE : '';
 }
 
 export function setupCharCounter(

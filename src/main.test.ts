@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../index.html?raw';
+import { LOCAL_ADDRESS_MESSAGE } from './core/url';
 import {
   EMPTY_INPUT_MESSAGE,
   NO_WORDS_MESSAGE,
@@ -223,6 +224,143 @@ describe('página (index.html + main.ts)', () => {
 
       expect(errorMessage().textContent).toBe(ONLY_STOP_WORDS_MESSAGE);
       expect(tableRows()).toEqual([[EMPTY_TABLE_MESSAGE]]);
+    });
+  });
+
+  describe('análise por URL', () => {
+    const urlInput = (): HTMLInputElement =>
+      byId('url-input', HTMLInputElement);
+    const sourceNote = (): HTMLParagraphElement =>
+      byId('source-note', HTMLParagraphElement);
+    const translateButton = (): HTMLButtonElement =>
+      byId('translate-button', HTMLButtonElement);
+
+    function chooseUrl(): void {
+      const radio = document.querySelector<HTMLInputElement>(
+        'input[name="source"][value="url"]',
+      );
+      radio?.click();
+    }
+
+    function submitUrl(url: string): void {
+      urlInput().value = url;
+      translateButton().click();
+    }
+
+    function respondWith(
+      body: unknown,
+      status = 200,
+    ): ReturnType<typeof vi.fn> {
+      const fetchMock = vi.fn(
+        async () =>
+          new Response(JSON.stringify(body), {
+            status,
+            headers: { 'content-type': 'application/json' },
+          }),
+      );
+      vi.stubGlobal('fetch', fetchMock);
+      return fetchMock;
+    }
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('começa no modo texto, com o campo de URL escondido', () => {
+      expect(byId('text-panel', HTMLDivElement).hidden).toBe(false);
+      expect(byId('url-panel', HTMLDivElement).hidden).toBe(true);
+    });
+
+    it('mostra o campo de URL ao escolher "Página da web"', () => {
+      chooseUrl();
+      expect(byId('text-panel', HTMLDivElement).hidden).toBe(true);
+      expect(byId('url-panel', HTMLDivElement).hidden).toBe(false);
+      expect(urlInput().labels?.[0]?.textContent).toBe('Endereço da página');
+    });
+
+    it('analisa o texto da página e mostra de onde ele veio', async () => {
+      const fetchMock = respondWith({
+        url: 'https://exemplo.com/artigo',
+        title: 'Um artigo',
+        text: 'gato rato gato',
+        truncated: true,
+      });
+      chooseUrl();
+      submitUrl('exemplo.com/artigo');
+
+      await vi.waitFor(() => expect(tableRows()).toHaveLength(2));
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/extract-text?url=https%3A%2F%2Fexemplo.com%2Fartigo',
+        expect.anything(),
+      );
+      expect(tableRows()).toEqual([
+        ['gato', '2'],
+        ['rato', '1'],
+      ]);
+      expect(sourceNote().textContent).toContain('"Um artigo"');
+      expect(sourceNote().textContent).toContain('20.000 caracteres');
+      expect(translateButton().disabled).toBe(false);
+    });
+
+    it('desativa o botão e avisa enquanto a página carrega', async () => {
+      let finish: (response: Response) => void = () => {};
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() => new Promise<Response>((resolve) => (finish = resolve))),
+      );
+      chooseUrl();
+      submitUrl('https://exemplo.com');
+
+      expect(translateButton().disabled).toBe(true);
+      expect(byId('loading', HTMLParagraphElement).textContent).toBe(
+        'Carregando a página…',
+      );
+
+      finish(
+        new Response(
+          JSON.stringify({
+            url: 'https://exemplo.com/',
+            title: '',
+            text: 'oi',
+            truncated: false,
+          }),
+        ),
+      );
+      await vi.waitFor(() => expect(translateButton().disabled).toBe(false));
+      expect(byId('loading', HTMLParagraphElement).textContent).toBe('');
+    });
+
+    it('valida a URL antes de chamar o servidor', () => {
+      const fetchMock = respondWith({});
+      chooseUrl();
+      submitUrl('http://localhost:3000');
+
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(errorMessage().textContent).toBe(LOCAL_ADDRESS_MESSAGE);
+      expect(urlInput().getAttribute('aria-invalid')).toBe('true');
+      expect(document.activeElement).toBe(urlInput());
+    });
+
+    it('mostra a mensagem de erro do servidor e limpa os resultados', async () => {
+      respondWith({ error: 'A página respondeu com erro 404.' }, 502);
+      submit('gato gato'); // resultado anterior, no modo texto
+      chooseUrl();
+      submitUrl('https://exemplo.com/sumiu');
+
+      await vi.waitFor(() =>
+        expect(errorMessage().textContent).toBe(
+          'A página respondeu com erro 404.',
+        ),
+      );
+      expect(tableRows()).toEqual([[EMPTY_TABLE_MESSAGE]]);
+      expect(sourceNote().textContent).toBe('');
+      expect(exportButton().disabled).toBe(true);
+    });
+
+    it('limpa o erro ao trocar de modo', () => {
+      submit('');
+      chooseUrl();
+      expect(errorMessage().hidden).toBe(true);
     });
   });
 

@@ -22,7 +22,7 @@ em caso de dúvida sobre requisitos, consulte-a antes de decidir.
 | Gráfico (Fase 4)   | Chart.js                                                                    |
 | Testes             | Vitest (+ jsdom para testes de UI)                                          |
 | Lint/format        | ESLint (typescript-eslint) + Prettier                                       |
-| Bônus URL (Fase 6) | Função serverless da Vercel em `api/` + `@mozilla/readability` (ou cheerio) |
+| Bônus URL (Fase 6) | Função serverless da Vercel em `api/` + `@mozilla/readability` + `linkedom` |
 | Deploy             | Vercel                                                                      |
 
 Não adicione frameworks (React, Svelte etc.) nem dependências novas sem
@@ -46,7 +46,7 @@ Trabalhe uma fase por vez, na ordem. Ao concluir uma fase, marque-a aqui.
       Chart.js; opcionalmente alternar para gráfico de bolhas.
 - [x] **Fase 5 — Extras de análise:** filtro de stop words (PT/EN) e
       exportação CSV.
-- [ ] **Fase 6 — Análise por URL (Bônus 2):** função serverless que valida a
+- [x] **Fase 6 — Análise por URL (Bônus 2):** função serverless que valida a
       URL, busca a página e extrai o texto; tratamento de erros (URL inválida,
       timeout, conteúdo não-HTML, página grande); bloqueio de `localhost` e IPs
       privados (SSRF); alternância Texto/URL e indicador de carregamento na UI.
@@ -81,7 +81,8 @@ fáceis de mudar:
 - **Sem palavras:** texto só com pontuação/números é tratado como erro, igual
   à entrada vazia.
 - **Limite de 2048 caracteres:** vale para o texto digitado. Para conteúdo de
-  URL (Fase 6), confirmar com o usuário antes de definir um limite.
+  URL (Fase 6), o limite é de 20.000 caracteres (`MAX_URL_TEXT_LENGTH`,
+  decidido com o usuário); páginas maiores são cortadas com aviso na tela.
 
 ## Estrutura de pastas
 
@@ -95,7 +96,8 @@ WorldFrequency/
 ├── tsconfig.json
 ├── vite.config.ts
 ├── api/                    # Fase 6 — funções serverless (Vercel)
-│   └── extract-text.ts
+│   ├── extract-text.ts     # GET /api/extract-text?url=...
+│   └── _lib/               # código e testes do servidor ("_" não vira rota)
 └── src/
     ├── main.ts             # ponto de entrada: conecta UI e lógica
     ├── styles.css
@@ -123,13 +125,14 @@ nomes:
 ```bash
 npm install            # instalar dependências
 npm run dev            # servidor de desenvolvimento (Vite)
-npm run build          # typecheck + build de produção (tsc && vite build)
+npm run build          # typecheck (navegador e servidor) + build de produção
 npm run preview        # servir o build localmente
 npm test               # rodar os testes uma vez (vitest run)
 npm run test:watch     # testes em modo watch
 npm run lint           # ESLint
 npm run format         # Prettier (escreve)
-npx vercel dev         # Fase 6: roda front + funções em api/ localmente
+npx vercel dev         # Fase 6: roda front + funções em api/ como na Vercel
+                       # (o npm run dev também atende /api/extract-text)
 ```
 
 Antes de dar uma tarefa por concluída, rode `npm test`, `npm run lint` e

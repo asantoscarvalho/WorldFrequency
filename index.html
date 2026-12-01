@@ -9,27 +9,63 @@
     <main>
       <h1>Word Frequency</h1>
       <p class="intro">
-        Descubra quantas vezes cada palavra aparece em um texto.
+        Descubra quantas vezes cada palavra aparece em um texto ou em uma página
+        da web.
       </p>
 
-      <form id="text-form">
-        <label for="text-input">Texto para analisar</label>
-        <textarea
-          id="text-input"
-          maxlength="2048"
-          rows="8"
-          aria-describedby="char-count input-error"
-        ></textarea>
-        <p id="char-count" class="char-count">0 / 2048 caracteres</p>
+      <form id="text-form" novalidate>
+        <fieldset class="source-toggle">
+          <legend>O que analisar</legend>
+          <label class="choice">
+            <input type="radio" name="source" value="text" checked />
+            Texto digitado
+          </label>
+          <label class="choice">
+            <input type="radio" name="source" value="url" />
+            Página da web (URL)
+          </label>
+        </fieldset>
+
+        <div id="text-panel" class="panel">
+          <label for="text-input">Texto para analisar</label>
+          <textarea
+            id="text-input"
+            maxlength="2048"
+            rows="8"
+            aria-describedby="char-count input-error"
+          ></textarea>
+          <p id="char-count" class="char-count">0 / 2048 caracteres</p>
+        </div>
+
+        <div id="url-panel" class="panel" hidden>
+          <label for="url-input">Endereço da página</label>
+          <input
+            id="url-input"
+            type="url"
+            inputmode="url"
+            autocomplete="url"
+            placeholder="https://exemplo.com/artigo"
+            aria-describedby="url-hint input-error"
+          />
+          <p id="url-hint" class="hint">
+            O texto principal da página é extraído e analisado (até 20.000
+            caracteres).
+          </p>
+        </div>
+
         <p id="input-error" class="error" role="alert" hidden></p>
-        <label class="checkbox">
+        <label class="choice">
           <input id="ignore-stop-words" type="checkbox" />
           Ignorar palavras comuns (artigos, preposições, pronomes…) em português
           e inglês
         </label>
-        <button type="submit">Translate</button>
+        <div class="submit-row">
+          <button id="translate-button" type="submit">Translate</button>
+          <p id="loading" class="loading" role="status"></p>
+        </div>
       </form>
 
+      <p id="source-note" class="source-note" aria-live="polite"></p>
       <p id="summary" class="summary" aria-live="polite"></p>
 
       <figure id="chart-figure" class="chart" hidden>

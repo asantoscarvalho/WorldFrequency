@@ -1,7 +1,7 @@
 import type { WordCount } from '../types';
 
 export const EMPTY_TABLE_MESSAGE =
-  'Nenhuma palavra para mostrar. Digite um texto e clique em "Translate".';
+  'Nenhuma palavra para mostrar. Digite um texto ou um endereço e clique em "Translate".';
 
 export function renderTable(
   body: HTMLTableSectionElement,

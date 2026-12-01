@@ -14,6 +14,12 @@ export default defineConfig(
     },
   },
   {
+    files: ['api/**/*.ts', 'vite.config.ts'],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
+  {
     files: ['src/**/*.ts', 'api/**/*.ts'],
     rules: {
       'no-restricted-exports': [

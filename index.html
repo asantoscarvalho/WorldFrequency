@@ -3,11 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>Word Frequency</title>
+    <script>
+      // Aplica o tema antes de desenhar a página, para não piscar em branco
+      // no modo escuro. Mesma regra de resolveTheme em src/ui/theme.ts.
+      (function () {
+        var preference = 'system';
+        try {
+          preference = localStorage.getItem('theme') || 'system';
+        } catch (error) {
+          // Navegação privada pode bloquear o localStorage.
+        }
+        var dark =
+          preference === 'dark' ||
+          (preference !== 'light' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <main>
-      <h1>Word Frequency</h1>
+      <header class="page-header">
+        <h1>Word Frequency</h1>
+        <label class="inline-field">
+          Tema
+          <select id="theme">
+            <option value="system">Automático</option>
+            <option value="light">Claro</option>
+            <option value="dark">Escuro</option>
+          </select>
+        </label>
+      </header>
       <p class="intro">
         Descubra quantas vezes cada palavra aparece em um texto ou em uma página
         da web.

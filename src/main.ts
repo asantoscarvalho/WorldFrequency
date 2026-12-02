@@ -15,6 +15,7 @@ import {
   type Field,
 } from './ui/form';
 import { renderSummary, setupTable } from './ui/table';
+import { setupTheme } from './ui/theme';
 import {
   fetchPageText,
   renderSourceNote,
@@ -65,6 +66,9 @@ const charts = setupCharts({
   cloudCanvas: getElement('word-cloud', HTMLCanvasElement),
   cloudTooltip: getElement('cloud-tooltip', HTMLDivElement),
 });
+
+// Os gráficos leem as cores do tema ao desenhar: redesenha ao trocar.
+setupTheme(getElement('theme', HTMLSelectElement), () => charts.refresh());
 
 const table = setupTable({
   body: getElement('frequency-table-body', HTMLTableSectionElement),

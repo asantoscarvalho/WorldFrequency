@@ -6,6 +6,7 @@ import {
   buildCloudList,
   clearWordCloud,
   cloudColor,
+  cloudPalette,
   cloudSizes,
   disableWordPadding,
   enableWordPadding,
@@ -72,6 +73,21 @@ describe('cloudColor', () => {
     expect(cloudColor(10, SIZES)).toBe('#2563eb');
     expect(cloudColor(30, SIZES)).toBe('#1543a8');
     expect(cloudColor(50, SIZES)).toBe('#0b2e7a');
+  });
+
+  it('usa a paleta do tema escuro quando recebida', () => {
+    const dark = ['#5b8def', '#8fb4ff', '#d6e4ff'] as const;
+    expect(cloudColor(10, SIZES, dark)).toBe('#5b8def');
+    expect(cloudColor(50, SIZES, dark)).toBe('#d6e4ff');
+  });
+});
+
+describe('cloudPalette', () => {
+  it('lê as cores do tema e usa as claras como padrão', () => {
+    expect(cloudPalette()).toEqual(['#2563eb', '#1543a8', '#0b2e7a']);
+    document.documentElement.style.setProperty('--cloud-high', '#d6e4ff');
+    expect(cloudPalette()[2]).toBe('#d6e4ff');
+    document.documentElement.style.removeProperty('--cloud-high');
   });
 });
 

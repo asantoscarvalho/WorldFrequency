@@ -19,6 +19,8 @@ export interface ChartsElements {
 
 export interface Charts {
   update(rows: WordCount[]): void;
+  // Redesenha com as cores atuais (ex.: depois de trocar o tema).
+  refresh(): void;
 }
 
 export function chartCaption(shown: number): string {
@@ -116,5 +118,6 @@ export function setupCharts(elements: ChartsElements): Charts {
       rows = next;
       render();
     },
+    refresh: render,
   };
 }

@@ -1,10 +1,26 @@
 import WordCloud from 'wordcloud';
 import type { WordCount } from '../types';
-import { describeTopWords, formatOccurrences } from './chart';
+import { describeTopWords, formatOccurrences, themeColor } from './chart';
 
 // Um só tom de azul, do menos para o mais frequente. Todos com contraste de
 // pelo menos 5:1 sobre o branco, para palavras pequenas continuarem legíveis.
-const CLOUD_COLORS = ['#2563eb', '#1543a8', '#0b2e7a'] as const;
+// No tema escuro (variáveis --cloud-* em styles.css), as mais frequentes
+// ficam mais claras, isto é, com mais destaque sobre o fundo escuro.
+export type CloudPalette = readonly [low: string, mid: string, high: string];
+export const LIGHT_CLOUD_PALETTE: CloudPalette = [
+  '#2563eb',
+  '#1543a8',
+  '#0b2e7a',
+];
+
+export function cloudPalette(): CloudPalette {
+  const [low, mid, high] = LIGHT_CLOUD_PALETTE;
+  return [
+    themeColor('--cloud-low', low),
+    themeColor('--cloud-mid', mid),
+    themeColor('--cloud-high', high),
+  ];
+}
 
 // [palavra, tamanho da fonte em px, ocorrências]
 export type CloudEntry = [word: string, fontSize: number, count: number];
@@ -39,11 +55,15 @@ export function buildCloudList(
   });
 }
 
-export function cloudColor(fontSize: number, sizes: CloudSizes): string {
+export function cloudColor(
+  fontSize: number,
+  sizes: CloudSizes,
+  palette: CloudPalette = LIGHT_CLOUD_PALETTE,
+): string {
   const range = sizes.maxFont - sizes.minFont;
   const share = range === 0 ? 1 : (fontSize - sizes.minFont) / range;
   const index = share >= 2 / 3 ? 2 : share >= 1 / 3 ? 1 : 0;
-  return CLOUD_COLORS[index];
+  return palette[index];
 }
 
 // Desenha a nuvem com as topN palavras. O canvas precisa estar visível.
@@ -66,6 +86,7 @@ export function renderWordCloud(
   canvas.height = Math.round(height * ratio);
 
   const sizes = cloudSizes(width, height);
+  const palette = cloudPalette();
   const list = buildCloudList(rows, topN, sizes).map(
     ([word, fontSize, count]): CloudEntry => [word, fontSize * ratio, count],
   );
@@ -83,8 +104,9 @@ export function renderWordCloud(
     weightFactor: 1,
     fontFamily: 'system-ui, sans-serif',
     fontWeight: 600,
-    color: (_word, weight) => cloudColor(Number(weight) / ratio, sizes),
-    backgroundColor: '#ffffff',
+    color: (_word, weight) =>
+      cloudColor(Number(weight) / ratio, sizes, palette),
+    backgroundColor: themeColor('--color-bg', '#ffffff'),
     // Espaço mínimo entre palavras (px), para não ficarem coladas.
     gridSize: Math.round(10 * ratio),
     // Tudo na horizontal: palavras giradas são mais difíceis de ler.

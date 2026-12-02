@@ -13,8 +13,9 @@ import { EMPTY_TABLE_MESSAGE } from './ui/table';
 // página envia os dados certos aos gráficos e à exportação (os dois módulos
 // têm seus próprios testes).
 const chartsUpdateMock = vi.hoisted(() => vi.fn());
+const chartsRefreshMock = vi.hoisted(() => vi.fn());
 vi.mock('./ui/charts', () => ({
-  setupCharts: () => ({ update: chartsUpdateMock }),
+  setupCharts: () => ({ update: chartsUpdateMock, refresh: chartsRefreshMock }),
 }));
 const downloadCsvMock = vi.hoisted(() => vi.fn());
 vi.mock('./ui/exportCsv', () => ({ downloadCsv: downloadCsvMock }));
@@ -60,6 +61,8 @@ describe('página (index.html + main.ts)', () => {
       'text/html',
     ).documentElement.innerHTML;
     chartsUpdateMock.mockClear();
+    chartsRefreshMock.mockClear();
+    localStorage.clear();
     downloadCsvMock.mockClear();
     vi.resetModules();
     await import('./main');
@@ -107,6 +110,27 @@ describe('página (index.html + main.ts)', () => {
       );
       expect(errorMessage().getAttribute('role')).toBe('alert');
       expect(summary().getAttribute('aria-live')).toBe('polite');
+    });
+  });
+
+  describe('tema', () => {
+    const themeSelect = (): HTMLSelectElement =>
+      byId('theme', HTMLSelectElement);
+
+    it('mostra o seletor de tema em "Automático"', () => {
+      expect(themeSelect().value).toBe('system');
+      expect(themeSelect().labels?.[0]?.textContent).toContain('Tema');
+      expect(
+        Array.from(themeSelect().options, (option) => option.textContent),
+      ).toEqual(['Automático', 'Claro', 'Escuro']);
+    });
+
+    it('aplica o tema escuro e redesenha os gráficos', () => {
+      themeSelect().value = 'dark';
+      themeSelect().dispatchEvent(new Event('change'));
+
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      expect(chartsRefreshMock).toHaveBeenCalled();
     });
   });
 

@@ -1,10 +1,60 @@
+/* Cores do tema claro. Os gráficos (src/ui/chart.ts e wordCloud.ts) leem
+   as variáveis --chart-* e --cloud-* daqui. */
 :root {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
   --color-text: #1f2328;
   --color-muted: #555;
   --color-border: #c4c4c4;
   --color-accent: #1a56db;
   --color-accent-hover: #1543a8;
   --color-error: #b3261e;
+  --color-button-bg: #1a56db;
+  --color-button-bg-hover: #1543a8;
+  --color-button-text: #ffffff;
+  --color-hover-bg: #f1f3f7;
+  --color-secondary-hover-bg: #eef3fd;
+  --color-disabled-bg: #f1f3f7;
+  --color-tooltip-bg: #1f2328;
+  --color-tooltip-text: #ffffff;
+  --chart-bar: #1a56db;
+  --chart-bar-hover: #1543a8;
+  --chart-text: #1f2328;
+  --chart-grid: #e5e5e5;
+  --cloud-low: #2563eb;
+  --cloud-mid: #1543a8;
+  --cloud-high: #0b2e7a;
+}
+
+/* Tema escuro: cores próprias, com contraste conferido contra o fundo
+   escuro (texto >= 4,5:1; bordas e barras >= 3:1). Na nuvem, as palavras
+   mais frequentes ficam mais claras, isto é, com mais destaque. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #111418;
+  --color-surface: #1a1e24;
+  --color-text: #e6e8eb;
+  --color-muted: #a2abb6;
+  --color-border: #5a636e;
+  --color-accent: #7aa7ff;
+  --color-accent-hover: #9dbcff;
+  --color-error: #ff9b93;
+  --color-button-bg: #2563eb;
+  --color-button-bg-hover: #1d4ed8;
+  --color-button-text: #ffffff;
+  --color-hover-bg: #22272e;
+  --color-secondary-hover-bg: #1c2a45;
+  --color-disabled-bg: #22272e;
+  --color-tooltip-bg: #e6e8eb;
+  --color-tooltip-text: #111418;
+  --chart-bar: #5b8def;
+  --chart-bar-hover: #8fb4ff;
+  --chart-text: #e6e8eb;
+  --chart-grid: #2c323a;
+  --cloud-low: #5b8def;
+  --cloud-mid: #8fb4ff;
+  --cloud-high: #d6e4ff;
 }
 
 *,
@@ -23,6 +73,7 @@ body {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   color: var(--color-text);
+  background: var(--color-bg);
 }
 
 main {
@@ -31,8 +82,17 @@ main {
   padding: 1.5rem 1rem;
 }
 
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.25rem;
+}
+
 h1 {
-  margin: 0 0 0.25rem;
+  margin: 0;
 }
 
 .intro {
@@ -80,6 +140,8 @@ select {
   width: 100%;
   padding: 0.5rem;
   font: inherit;
+  color: inherit;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 4px;
   resize: vertical;
@@ -114,25 +176,25 @@ button {
   padding: 0.5rem 1.5rem;
   font: inherit;
   font-weight: 600;
-  color: #fff;
-  background: var(--color-accent);
+  color: var(--color-button-text);
+  background: var(--color-button-bg);
   border: none;
   border-radius: 4px;
   cursor: pointer;
 }
 
 button:hover {
-  background: var(--color-accent-hover);
+  background: var(--color-button-bg-hover);
 }
 
 button.secondary {
   color: var(--color-accent);
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-accent);
 }
 
 button.secondary:hover {
-  background: #eef3fd;
+  background: var(--color-secondary-hover-bg);
 }
 
 button:disabled {
@@ -141,7 +203,7 @@ button:disabled {
 }
 
 button.secondary:disabled:hover {
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .choice {
@@ -221,7 +283,7 @@ button.secondary:disabled:hover {
 }
 
 .table-actions input:disabled {
-  background: #f1f3f7;
+  background: var(--color-disabled-bg);
   cursor: not-allowed;
 }
 
@@ -322,7 +384,7 @@ button.tab {
 
 button.tab:hover {
   color: var(--color-text);
-  background: #f1f3f7;
+  background: var(--color-hover-bg);
 }
 
 button.tab[aria-selected='true'] {
@@ -363,10 +425,10 @@ button.tab[aria-selected='true'] {
   z-index: 1;
   padding: 0.25rem 0.5rem;
   font-size: 0.875rem;
-  color: #fff;
+  color: var(--color-tooltip-text);
   white-space: nowrap;
   pointer-events: none;
-  background: var(--color-text);
+  background: var(--color-tooltip-bg);
   border-radius: 4px;
 }
 

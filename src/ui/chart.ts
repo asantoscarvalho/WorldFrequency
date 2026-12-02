@@ -13,10 +13,14 @@ import type { WordCount } from '../types';
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 Chart.defaults.font.family = 'system-ui, sans-serif';
 
-const BAR_COLOR = '#1a56db';
-const BAR_HOVER_COLOR = '#1543a8';
-const TEXT_COLOR = '#1f2328';
-const GRID_COLOR = '#e5e5e5';
+// Lê uma cor do tema atual (variáveis em styles.css). Os valores padrão são
+// os do tema claro, usados se a variável não existir.
+export function themeColor(name: string, fallback: string): string {
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+  return value || fallback;
+}
 
 export interface ChartData {
   labels: string[];
@@ -77,6 +81,7 @@ export function destroyChart(canvas: HTMLCanvasElement): void {
 }
 
 function createConfig(data: ChartData): ChartConfiguration<'bar'> {
+  const textColor = themeColor('--chart-text', '#1f2328');
   return {
     type: 'bar',
     data: {
@@ -85,8 +90,8 @@ function createConfig(data: ChartData): ChartConfiguration<'bar'> {
         {
           label: 'Ocorrências',
           data: data.values,
-          backgroundColor: BAR_COLOR,
-          hoverBackgroundColor: BAR_HOVER_COLOR,
+          backgroundColor: themeColor('--chart-bar', '#1a56db'),
+          hoverBackgroundColor: themeColor('--chart-bar-hover', '#1543a8'),
           borderRadius: 4,
           maxBarThickness: 48,
         },
@@ -106,13 +111,13 @@ function createConfig(data: ChartData): ChartConfiguration<'bar'> {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { color: TEXT_COLOR, autoSkip: true, maxRotation: 90 },
+          ticks: { color: textColor, autoSkip: true, maxRotation: 90 },
         },
         y: {
           beginAtZero: true,
           border: { display: false },
-          grid: { color: GRID_COLOR },
-          ticks: { color: TEXT_COLOR, precision: 0 },
+          grid: { color: themeColor('--chart-grid', '#e5e5e5') },
+          ticks: { color: textColor, precision: 0 },
         },
       },
     },

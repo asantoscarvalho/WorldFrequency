@@ -7,6 +7,7 @@ import {
   destroyChart,
   formatOccurrences,
   renderChart,
+  themeColor,
 } from './chart';
 
 // O jsdom não desenha em <canvas>; um Chart falso registra criação e destruição.
@@ -42,6 +43,18 @@ vi.mock('chart.js', () => {
 function words(...counts: number[]): { word: string; count: number }[] {
   return counts.map((count, index) => ({ word: `p${index + 1}`, count }));
 }
+
+describe('themeColor', () => {
+  it('lê a cor da variável CSS do tema', () => {
+    document.documentElement.style.setProperty('--chart-bar', '#5b8def');
+    expect(themeColor('--chart-bar', '#1a56db')).toBe('#5b8def');
+    document.documentElement.style.removeProperty('--chart-bar');
+  });
+
+  it('usa a cor padrão quando a variável não existe', () => {
+    expect(themeColor('--nao-existe', '#1a56db')).toBe('#1a56db');
+  });
+});
 
 describe('formatOccurrences', () => {
   it('usa singular para 1 e plural para os demais', () => {

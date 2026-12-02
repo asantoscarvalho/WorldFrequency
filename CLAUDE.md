@@ -58,6 +58,11 @@ Trabalhe uma fase por vez, na ordem. Ao concluir uma fase, marque-a aqui.
       palavras com wordcloud2.js), seletor de 10/25/50 palavras e tabela com
       busca sem acentos, ordenação pelos cabeçalhos, coluna de % e "Mostrar
       todas" (50 linhas por padrão).
+- [x] **Fase 9 — Tema escuro:** segue o sistema por padrão, com seletor
+      Automático/Claro/Escuro salvo no `localStorage`. Cores em variáveis CSS
+      (`styles.css`); gráficos e nuvem leem `--chart-*` e `--cloud-*` e são
+      redesenhados ao trocar. O script no `<head>` do `index.html` aplica o
+      tema antes de a página aparecer e repete a regra de `resolveTheme`.
 
 ## Requisitos obrigatórios (User Stories)
 
@@ -124,6 +129,7 @@ WorldFrequency/
         ├── charts.ts       # Fase 8 — abas e seletor de palavras
         ├── wordCloud.ts    # Fase 8 — nuvem de palavras
         ├── exportCsv.ts    # Fase 5
+        ├── theme.ts        # Fase 9 — tema claro/escuro
         └── urlSource.ts    # Fase 6 — modo URL
 ```
 

@@ -29,6 +29,8 @@ Projeto de nível iniciante (Tier 1). A especificação original está em
 - **Exportar CSV** com todas as palavras da análise.
 - **Análise por URL:** informe o endereço de uma página e o app extrai o texto
   principal (sem menus e rodapés) e analisa até 20.000 caracteres.
+- **Tema escuro:** segue o tema do sistema, com opção de escolher Claro ou
+  Escuro (a escolha fica salva no navegador).
 - **Acessível e responsivo:** rótulos em todos os campos, erros e resultados
   anunciados por leitores de tela, navegação por teclado e layout para
   celular.

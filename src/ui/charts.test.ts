@@ -132,6 +132,21 @@ describe('setupCharts', () => {
     expect(renderChart).toHaveBeenLastCalledWith(byId('columns'), ROWS, 10);
   });
 
+  it('refresh redesenha a aba ativa com os mesmos dados', () => {
+    charts.update(ROWS);
+    tab('cloud').click();
+    vi.mocked(renderWordCloud).mockClear();
+
+    charts.refresh();
+
+    expect(renderWordCloud).toHaveBeenCalledWith(
+      byId('cloud'),
+      byId('tooltip'),
+      ROWS,
+      25,
+    );
+  });
+
   it('esconde e limpa os gráficos quando não há palavras', () => {
     charts.update(ROWS);
     charts.update([]);

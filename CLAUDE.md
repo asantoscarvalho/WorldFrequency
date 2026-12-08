@@ -156,6 +156,16 @@ npx vercel dev         # Fase 6: roda front + funções em api/ como na Vercel
 Antes de dar uma tarefa por concluída, rode `npm test`, `npm run lint` e
 `npm run build` e confirme que passam.
 
+### Comandos do Claude Code
+
+Em `.claude/commands/` (chame com `/nome` no Claude Code):
+
+| Comando                            | O que faz                                                                  |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| `/verificar [filtro]`              | Testes, lint, build e Prettier, com resumo; o filtro limita os testes      |
+| `/nova-funcionalidade <descrição>` | Implementa seguindo estas convenções, com testes, docs e uma fase nova     |
+| `/publicar [mensagem]`             | Verifica, faz commit (só arquivos do projeto), push e confere o site no ar |
+
 ## Convenções de código
 
 - **Separação de camadas:** `src/core/` contém apenas funções puras
